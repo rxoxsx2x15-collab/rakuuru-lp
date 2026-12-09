@@ -3,14 +3,17 @@
 札幌の不動産買取「らくうる」の新規ランディングページ。静的HTML＋CSS＋JSで構築し、Cloudflare Pages で公開予定。既存の広告運用（Google広告）の計測を壊さないことが最優先。
 
 ## 構成
-- `index.html` — LP本体（全10セクション＋会社情報フッター＋下部固定CTAバー）
-- `thanks.html` — フォーム送信後のサンクス（noindex）
-- `privacy.html` — プライバシーポリシー（本文は暫定、正式本文待ち）
-- `assets/style.css` / `assets/main.js` / `assets/config.js`（GA4測定IDなどの設定値はここに集約。現在はプレースホルダ）
-- `functions/api/contact.js` — フォーム送信用の Cloudflare Pages Functions（未接続。現状は503を返して電話誘導を表示）
+- 公開されるのは `public/` の中だけ（Cloudflare Pages の出力ディレクトリ）。CLAUDE.md・改訂メモ・プレビュー版は公開対象外
+- `public/index.html` — LP本体（全10セクション＋会社情報フッター＋下部固定CTAバー）
+- `public/thanks.html` — フォーム送信後のサンクス（noindex）
+- `public/privacy.html` — プライバシーポリシー（本文は暫定、正式本文待ち）
+- `public/assets/style.css` / `main.js` / `config.js`（GA4測定IDなどの設定値は config.js に集約。現在はプレースホルダ）
+- `public/_headers` — 仮URL確認中の全ページ noindex（本番切り替え時に外す）
+- `functions/api/contact.js` — フォーム送信用の Cloudflare Pages Functions（リポジトリ直下に置く。未接続で、現状は503を返して電話誘導を表示）
 - `preview-single.html` — CSS／JS／画像をインライン化した単一ファイルのプレビュー版（本体を変更したら再生成すること）
 - `preview-font-a/b/c.html` — フォント比較案（保留中。本体には未反映）
 - `REVISION-MEMO-*.md` — 各改訂の記録（変更理由と検証内容）
+- `DEPLOY.md` — Cloudflare Pages の接続設定と公開手順
 
 ## 絶対に守ること
 - 計測：電話リンクのクリックで GA4 に `tel_click` を送る設計。既存プロパティへ同名イベントを送ることが前提（別プロパティにすると広告のコンバージョン学習がリセットされる）

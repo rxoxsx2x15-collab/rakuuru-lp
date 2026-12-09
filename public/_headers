@@ -1,0 +1,6 @@
+# Cloudflare Pages ヘッダー設定
+# 仮URL確認中は全ページを検索エンジンの登録対象外にする（noindex）。
+# 本番切り替え（lp.rakuuru.site へのDNS設定）の時点で、下の2行を削除すること。
+# ※thanks.html は本番後も <meta name="robots" content="noindex, nofollow"> で除外が続く。
+/*
+  X-Robots-Tag: noindex, nofollow
