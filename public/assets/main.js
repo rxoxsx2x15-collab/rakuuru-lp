@@ -4,9 +4,10 @@
   var cfg = window.LP_CONFIG || {};
   window.dataLayer = window.dataLayer || [];
 
-  // --- GA4 初期化（実IDが設定された場合のみ gtag を読み込む） ---
+  // --- GA4 初期化（実IDが設定され、かつ本番ドメインの場合のみ gtag を読み込む） ---
   var gaId = cfg.GA_MEASUREMENT_ID || "";
-  if (/^G-[A-Z0-9]{4,}$/.test(gaId) && gaId.indexOf("XXXX") === -1) {
+  var gaHosts = cfg.GA_ALLOWED_HOSTS || [];
+  if (/^G-[A-Z0-9]{4,}$/.test(gaId) && gaId.indexOf("XXXX") === -1 && gaHosts.indexOf(location.hostname) !== -1) {
     var s = document.createElement("script");
     s.async = true;
     s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(gaId);
@@ -16,7 +17,13 @@
     window.gtag("config", gaId);
   }
 
+  // イベント送信：gtag.js では gtag("event", …) の形で送らないと GA4 に届かない（旧LPの tel_click も同じ形）。
+  // gtag が無い環境（仮URL・ローカル）では dataLayer に積むだけ（どこにも送信されない）。
   function pushEvent(name, params) {
+    if (typeof window.gtag === "function") {
+      window.gtag("event", name, params || {});
+      return;
+    }
     var payload = { event: name };
     if (params) {
       for (var k in params) payload[k] = params[k];

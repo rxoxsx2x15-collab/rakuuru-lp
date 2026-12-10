@@ -404,11 +404,12 @@ form.consult { background: #fff; border: 1px solid var(--border); border-radius:
 <script>
 // ============================================================
 // らくうる新規LP 設定値（計測まわりはここ1か所に集約）
-// GA4測定ID：既存プロパティの流用確定時に、実IDへ差し替えること。
-// プレースホルダのままでは gtag は読み込まれない（計測だけ無効な状態）。
+// GA4測定ID：旧LPと同じ既存プロパティ。GA_ALLOWED_HOSTS 以外のドメインでは gtag を読み込まない。
 // ============================================================
 window.LP_CONFIG = {
-  GA_MEASUREMENT_ID: "G-XXXXXXXXXX", // ← 実IDに差し替え（例: G-ABC1234567）
+  GA_MEASUREMENT_ID: "G-3L027JHR8Q", // 旧LP（rakuuru.site/lp/sapporo/）と同じ既存プロパティ（2026-12-10 ユーザー確認）
+  // 計測を動かすドメイン。仮URL（*.pages.dev）での確認操作が広告のコンバージョンに混ざらないよう、本番ドメインだけに限定する
+  GA_ALLOWED_HOSTS: ["lp.rakuuru.site"],
   TEL_NUMBER_DISPLAY: "0120-785-228",
   TEL_LINK: "tel:0120785228",
   LINE_URL: "https://lin.ee/uckEzbt",
@@ -754,14 +755,10 @@ window.LP_CONFIG = {
       <div class="turnstile-box" id="turnstile-box"></div>
       <button type="submit" class="submit-btn">送信する</button>
     </form>
-    <div class="cta-set">
-      <a class="btn btn-tel" href="tel:0120785228">電話で相談する<span class="small">0120-785-228</span></a>
-      <a class="btn btn-line" href="https://lin.ee/uckEzbt" target="_blank" rel="noopener">LINEで相談する</a>
-    </div>
   </div>
 </section>
 
-<!-- フッター：色の面＝行動（CTA）／白＝情報（会社情報）／最下部にロゴ -->
+<!-- フッター：色の面＝行動（CTA）／白＝情報（会社情報）／最下部にロゴ。フォーム後の電話・LINEのCTAはここに一本化 -->
 <footer class="site-footer">
   <div class="footer-cta">
     <div class="wrap">
@@ -818,9 +815,10 @@ window.LP_CONFIG = {
   var cfg = window.LP_CONFIG || {};
   window.dataLayer = window.dataLayer || [];
 
-  // --- GA4 初期化（実IDが設定された場合のみ gtag を読み込む） ---
+  // --- GA4 初期化（実IDが設定され、かつ本番ドメインの場合のみ gtag を読み込む） ---
   var gaId = cfg.GA_MEASUREMENT_ID || "";
-  if (/^G-[A-Z0-9]{4,}$/.test(gaId) && gaId.indexOf("XXXX") === -1) {
+  var gaHosts = cfg.GA_ALLOWED_HOSTS || [];
+  if (/^G-[A-Z0-9]{4,}$/.test(gaId) && gaId.indexOf("XXXX") === -1 && gaHosts.indexOf(location.hostname) !== -1) {
     var s = document.createElement("script");
     s.async = true;
     s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(gaId);
@@ -830,7 +828,13 @@ window.LP_CONFIG = {
     window.gtag("config", gaId);
   }
 
+  // イベント送信：gtag.js では gtag("event", …) の形で送らないと GA4 に届かない（旧LPの tel_click も同じ形）。
+  // gtag が無い環境（仮URL・ローカル）では dataLayer に積むだけ（どこにも送信されない）。
   function pushEvent(name, params) {
+    if (typeof window.gtag === "function") {
+      window.gtag("event", name, params || {});
+      return;
+    }
     var payload = { event: name };
     if (params) {
       for (var k in params) payload[k] = params[k];
