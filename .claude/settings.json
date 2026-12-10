@@ -19,10 +19,9 @@
         "hooks": [
           {
             "type": "agent",
-            "if": "Bash(git push*)",
             "statusMessage": "送信後の再確認中（別AI）…",
             "timeout": 180,
-            "prompt": "直前に git push が実行されました。\n\n$ARGUMENTS\n\nリポジトリ /home/user/rakuuru-lp で、送信内容を読み取り専用で再確認してください（ファイルの変更・コミット・push はしないこと）。\n1. push が成功し、現在のブランチについて git log origin/<ブランチ名>..HEAD が空である（未送信のコミットが残っていない）\n2. git status で未コミットの変更が残っていない、または残っていても意図的なものと分かる\n3. git ls-files に .wrangler/、node_modules/、.env、APIキーらしき文字列を含むファイルが無い\n4. public/ 配下に「8125」「最大50%」が無く、public/index.html に tel:0120785228 と https://lin.ee/uckEzbt と「第8215号」がある\n5. public/index.html の各 cta-set 内のリンク順が 電話(tel:) → LINE(lin.ee) → フォーム(#form) になっている（フォームが無い組はそれでよい）\n問題があれば ok を false にし、reason に日本語で何が問題かを書いてください。問題が無ければ ok を true にしてください。"
+            "prompt": "直前のツール呼び出しは次のとおりです。\n\n$ARGUMENTS\n\nまず判定：実行されたコマンドに「git push」が含まれていなければ、何も調べずに ok を true にして終わってください。\n\n「git push」が含まれていた場合だけ、リポジトリ /home/user/rakuuru-lp の送信内容を、ファイルを読むだけで再確認してください（ファイルの変更・コミット・push はしないこと。シェルコマンドは使えない前提で、Read・Grep・Glob で確認する）。\n1. 上のツール結果に push の失敗（rejected、error、fatal など）が出ていない。.git/refs/heads/ と .git/refs/remotes/origin/ の同名ブランチが同じコミットを指している（packed-refs にある場合はそちらを見る）\n2. 作業フォルダに .wrangler/、node_modules/、.env が無い、または .gitignore で除外されている。APIキーらしき文字列を含むファイルが public/ や functions/ に無い\n3. public/ 配下に「8125」「最大50%」が無く、public/index.html に tel:0120785228 と https://lin.ee/uckEzbt と「第8215号」がある\n4. public/index.html の各 cta-set 内のリンク順が 電話(tel:) → LINE(lin.ee) → フォーム(#form) になっている（フォームが無い組はそれでよい）\n問題があれば ok を false にし、reason に日本語で何が問題かを書いてください。問題が無ければ ok を true にしてください。"
           }
         ]
       }
