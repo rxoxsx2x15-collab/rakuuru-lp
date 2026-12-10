@@ -9,7 +9,7 @@ Cloudflare ダッシュボード → Workers & Pages → 作成 → Pages → �
 | プロジェクト名 | 例：`rakuuru-lp`（仮URLが `rakuuru-lp.pages.dev` になる） |
 | 本番ブランチ | `main` |
 | フレームワーク プリセット | なし（None） |
-| ビルドコマンド | 空欄 |
+| ビルドコマンド | `exit 0`（公式の静的HTML手順の推奨値。Functions を確実に有効にするため） |
 | ビルド出力ディレクトリ | `public` |
 | ルートディレクトリ | 空欄（リポジトリ直下。`functions/` を読み込むため） |
 | 環境変数 | 今は不要（フォーム接続時に追加） |
