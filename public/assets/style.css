@@ -286,7 +286,7 @@ form.consult { background: #fff; border: 1px solid var(--border); border-radius:
 .footer-cta { background: var(--green); color: #fff; padding: 76px 0 56px; }
 .footer-cta-title { font-size: 28px; line-height: 1.45; font-weight: 900; text-align: center; color: #fff; }
 .footer-cta-lead { margin-top: 28px; text-align: center; font-weight: 700; font-size: 17px; }
-.footer-checklist { list-style: none; margin: 14px auto 0; padding: 0; max-width: 560px; display: grid; gap: 10px; }
+.footer-checklist { list-style: none; margin: 14px auto 0; padding: 0; max-width: 720px; /* 下のボタン列と同じ幅 */ display: grid; gap: 10px; }
 .footer-checklist li {
   display: flex; align-items: flex-start; gap: 12px;
   font-size: 17px; line-height: 1.6; font-weight: 500;
@@ -316,12 +316,9 @@ form.consult { background: #fff; border: 1px solid var(--border); border-radius:
 .footer-links { margin-top: 24px; font-size: .9rem; }
 .copyright { margin-top: 12px; font-size: .8rem; color: var(--gray); }
 
-/* 3. ワードマーク（白抜き文字 on 緑。かな4文字＝4em なので、幅＝PC 640px／SP 画面幅の約53%） */
-.footer-mark { background: var(--green); padding: 56px 0 80px; text-align: center; overflow: hidden; }
-.footer-wordmark {
-  display: inline-block; color: #fff; font-weight: 900; line-height: 1; letter-spacing: 0;
-  font-size: min(13.25vw, 160px);
-}
+/* 3. ロゴ（濃緑の絵柄なので白地に中央配置。幅 PC 300px／スマホ 180px。元画像は256px四方） */
+.footer-mark { background: #fff; padding: 8px 0 80px; text-align: center; }
+.footer-logo { display: block; width: 180px; height: auto; margin: 0 auto; }
 
 /* 下部固定CTAバー（並びは他CTAと同じ：電話／LINE／フォーム） */
 .fixed-bar {
@@ -383,6 +380,7 @@ form.consult { background: #fff; border: 1px solid var(--border); border-radius:
   .fv h1 { font-size: 2.6rem; }
   .cta-set { grid-template-columns: 1fr 1fr 1fr; }
   .footer-cta-btns { grid-template-columns: 1fr 1fr; }
+  .footer-logo { width: 300px; }
   .reasons { grid-template-columns: 1fr 1fr; }
   .worries { grid-template-columns: 1fr 1fr; }
   h2.sec-title { font-size: 1.9rem; }
