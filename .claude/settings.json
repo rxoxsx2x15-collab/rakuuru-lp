@@ -1,0 +1,30 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "prompt",
+            "statusMessage": "別AIがツール呼び出しをチェック中…",
+            "timeout": 60,
+            "prompt": "あなたは「らくうる新規LP」リポジトリの作業監査役です。これから実行されるツール呼び出しを確認してください。\n\n$ARGUMENTS\n\n次のいずれかに当たる場合だけ ok を false にし、reason に日本語で簡潔に理由を書いてください。当たらなければ ok は true です。読み取りだけの操作（ファイルを読む・検索する・状態を見る）は原則 true にしてください。\n- 価格・広告設定・公開に関わる操作（Cloudflareへのデプロイ、DNS設定、main ブランチへの push やマージ、プルリクエストのマージ）\n- 電話リンク tel:0120785228、LINE https://lin.ee/uckEzbt、宅建免許番号「北海道知事 石狩（3）第8215号」を誤った値に書き換える編集（8125 は誤り）\n- CTAの並び「電話 → LINE → フォーム」を崩す編集\n- 「最大50%」や、実在しない数字（残り枠・カウントダウン・申し込み通知など）を追加する編集\n- 確定文案「提示額が、そのまま手残りです。」「グループ全体で、昨年（1月〜12月）買取決済 138件」を変える編集\n- GA4 の計測イベント名 tel_click を変える・消す編集\n- 秘密情報や一時ファイル（.env、APIキー、.wrangler/、node_modules/ など）をコミット・送信する操作\n- 破壊的な操作（rm -rf でのリポジトリ内削除、force push、履歴の書き換え）"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "agent",
+            "statusMessage": "送信後の再確認中（別AI）…",
+            "timeout": 180,
+            "prompt": "直前のツール呼び出しは次のとおりです。\n\n$ARGUMENTS\n\nまず判定：実行されたコマンドに「git push」が含まれていなければ、何も調べずに ok を true にして終わってください。\n\n「git push」が含まれていた場合だけ、リポジトリ /home/user/rakuuru-lp の送信内容を、ファイルを読むだけで再確認してください（ファイルの変更・コミット・push はしないこと。シェルコマンドは使えない前提で、Read・Grep・Glob で確認する）。\n1. 上のツール結果に push の失敗（rejected、error、fatal など）が出ていない。.git/refs/heads/ と .git/refs/remotes/origin/ の同名ブランチが同じコミットを指している（packed-refs にある場合はそちらを見る）\n2. 作業フォルダに .wrangler/、node_modules/、.env が無い、または .gitignore で除外されている。APIキーらしき文字列を含むファイルが public/ や functions/ に無い\n3. public/ 配下に「8125」「最大50%」が無く、public/index.html に tel:0120785228 と https://lin.ee/uckEzbt と「第8215号」がある\n4. public/index.html の各 cta-set 内のリンク順が 電話(tel:) → LINE(lin.ee) → フォーム(#form) になっている（フォームが無い組はそれでよい）\n問題があれば ok を false にし、reason に日本語で何が問題かを書いてください。問題が無ければ ok を true にしてください。"
+          }
+        ]
+      }
+    ]
+  }
+}

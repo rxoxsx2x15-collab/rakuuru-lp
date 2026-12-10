@@ -1,0 +1,3 @@
+# ローカル確認（wrangler pages dev）の一時ファイル
+.wrangler/
+node_modules/
