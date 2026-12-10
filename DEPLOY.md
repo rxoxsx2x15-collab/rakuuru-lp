@@ -25,11 +25,11 @@ Cloudflare ダッシュボード → Workers & Pages → 作成 → Pages → �
 - [ ] フォーム送信 → 現状は「送信できませんでした…お電話で」表示になる（未接続のため正常）
 - [ ] プライバシーポリシー／サンクスページへのリンク
 - [ ] レスポンスヘッダーに `X-Robots-Tag: noindex, nofollow` が付いている
-- [ ] GA4測定ID設定後：GA4 リアルタイム／DebugView で `tel_click` が既存プロパティに届く
+- [ ] GA4の計測は本番ドメイン lp.rakuuru.site でだけ動く（仮URLでは送信されないのが正常）。本番切り替え後に GA4 リアルタイム／DebugView で `tel_click` が既存プロパティ（G-3L027JHR8Q）に届くことを確認
 
 ## 3. 本番切り替え前にやること
 
-- `public/assets/config.js` の GA4測定ID を既存プロパティの実IDへ差し替え
+- GA4測定IDは設定済み（G-3L027JHR8Q）。本番ドメインを変える場合は `config.js` の `GA_ALLOWED_HOSTS` も合わせて変える
 - フォーム実送信の接続（Google Apps Script＋Turnstile。手順は FORM-SETUP.md）
 - `public/_headers` の noindex 2行を削除
 - Cloudflare Pages のカスタムドメインに `lp.rakuuru.site` を追加 → DNS設定
