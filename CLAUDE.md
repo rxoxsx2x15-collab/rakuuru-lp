@@ -9,7 +9,10 @@
 - `public/privacy.html` — プライバシーポリシー（本文は暫定、正式本文待ち）
 - `public/assets/style.css` / `main.js` / `config.js`（GA4測定IDなどの設定値は config.js に集約。現在はプレースホルダ）
 - `public/_headers` — 仮URL確認中の全ページ noindex（本番切り替え時に外す）
-- `functions/api/contact.js` — フォーム送信用の Cloudflare Pages Functions（リポジトリ直下に置く。未接続で、現状は503を返して電話誘導を表示）
+- `functions/api/contact.js` — フォーム送信用の Cloudflare Pages Functions（リポジトリ直下に置く）。入力チェック→Turnstile確認→Google Apps Script へ転送。環境変数が未設定の間は503を返して電話誘導を表示
+- `gas/Code.gs` — フォームの受け取り口（Apps Script。スプレッドシート記録＋rakuuru201@gmail.com へ通知）。合言葉はコードに書かずスクリプトプロパティへ
+- `FORM-SETUP.md` — フォーム接続の手順（ユーザーが行う作業。未実施）
+- `tools/build-preview.py` — preview-single.html の再生成（`python3 tools/build-preview.py`）
 - `preview-single.html` — CSS／JS／画像をインライン化した単一ファイルのプレビュー版（本体を変更したら再生成すること）
 - `preview-font-a/b/c.html` — フォント比較案（保留中。本体には未反映）
 - `REVISION-MEMO-*.md` — 各改訂の記録（変更理由と検証内容）
@@ -32,7 +35,7 @@
 ## 現在の状態と残作業
 - 制作は完了し、改訂第3弾まで反映済み（git履歴参照）
 - 残りはユーザー側の素材・確認待ち：買取事例3件の元データ、プライバシーポリシー正式本文、GA4測定ID
-- 公開手順（未実施）：Cloudflare Pages へデプロイ → 仮URLで最終確認 → フォーム実送信の接続（メール送信＋Turnstile）→ DNS設定で lp.rakuuru.site を向ける → 旧LPとA/Bテスト（50/50・2〜4週間）
+- 公開手順（未実施）：Cloudflare Pages へデプロイ → 仮URLで最終確認 → フォーム実送信の接続（FORM-SETUP.md の手順。コードは用意済み）→ DNS設定で lp.rakuuru.site を向ける → 旧LPとA/Bテスト（50/50・2〜4週間）
 - 関連計画：コラムSEO施策は別途計画中（~/workspace/google_ads/lp-column-seo-plan-2026-12-04.md、本体とは分離）
 
 ## 作業の進め方

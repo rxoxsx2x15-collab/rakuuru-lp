@@ -288,6 +288,8 @@ form.consult { background: #fff; border: 1px solid var(--border); border-radius:
 .submit-btn:active { transform: translateY(1px); box-shadow: 0 1px 2px rgba(30, 40, 30, .06); }
 .submit-btn:disabled { opacity: .65; }
 .form-error { color: #c62828; font-weight: 700; text-align: center; }
+.turnstile-box { display: flex; justify-content: center; margin: 4px 0 12px; }
+.turnstile-box:empty { display: none; }
 
 /* フッター（会社情報） */
 .site-footer { background: #2c352c; color: #e8eee8; padding: 44px 0 32px; font-size: .92rem; }
@@ -380,7 +382,9 @@ window.LP_CONFIG = {
   TEL_NUMBER_DISPLAY: "0120-785-228",
   TEL_LINK: "tel:0120785228",
   LINE_URL: "https://lin.ee/uckEzbt",
-  FORM_ENDPOINT: "/api/contact"
+  FORM_ENDPOINT: "/api/contact",
+  // Turnstile（迷惑送信対策）のサイトキー。公開してよい値。空の間は読み込まない。
+  TURNSTILE_SITE_KEY: ""
 };
 
 </script>
@@ -717,6 +721,7 @@ window.LP_CONFIG = {
       <p class="privacy-note">送信いただいた情報は、ご相談への対応にのみ使用します。<br>
       <a href="privacy.html">プライバシーポリシー</a>に同意のうえ送信してください。</p>
       <p class="form-error" id="form-error" hidden>送信できませんでした。お手数ですが、お電話<span class="nb">（0120-785-228）</span>でご連絡ください。</p>
+      <div class="turnstile-box" id="turnstile-box"></div>
       <button type="submit" class="submit-btn">送信する</button>
     </form>
     <div class="cta-set">
@@ -961,6 +966,24 @@ window.LP_CONFIG = {
     });
   }
 
+  // --- Turnstile（迷惑送信対策）：サイトキーが設定されている場合だけ読み込む ---
+  var tsBox = document.getElementById("turnstile-box");
+  var tsWidget = null;
+  if (tsBox && cfg.TURNSTILE_SITE_KEY) {
+    window.onTurnstileLoad = function () {
+      tsWidget = window.turnstile.render(tsBox, {
+        sitekey: cfg.TURNSTILE_SITE_KEY,
+        appearance: "interaction-only", // 確認が必要な人にだけ枠を表示する
+        language: "ja"
+      });
+    };
+    var ts = document.createElement("script");
+    ts.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad";
+    ts.async = true;
+    ts.defer = true;
+    document.head.appendChild(ts);
+  }
+
   // --- フォーム送信 ---
   var form = document.getElementById("consult-form");
   if (form) {
@@ -992,6 +1015,7 @@ window.LP_CONFIG = {
           // 実接続まではエラー表示にする。接続後はこの分岐に入らない。
           btn.disabled = false;
           btn.textContent = "送信する";
+          if (tsWidget !== null && window.turnstile) window.turnstile.reset(tsWidget);
           var err = document.getElementById("form-error");
           if (err) err.hidden = false;
         });

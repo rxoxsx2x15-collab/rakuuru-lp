@@ -8,5 +8,7 @@ window.LP_CONFIG = {
   TEL_NUMBER_DISPLAY: "0120-785-228",
   TEL_LINK: "tel:0120785228",
   LINE_URL: "https://lin.ee/uckEzbt",
-  FORM_ENDPOINT: "/api/contact"
+  FORM_ENDPOINT: "/api/contact",
+  // Turnstile（迷惑送信対策）のサイトキー。公開してよい値。空の間は読み込まない。
+  TURNSTILE_SITE_KEY: ""
 };

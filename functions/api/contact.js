@@ -2,75 +2,117 @@
 // らくうる新規LP フォーム送信処理（Cloudflare Pages Functions）
 // パス: /api/contact
 //
-// スケルトン。実送信は未接続。
-// 本番接続時に行うこと:
-// 1. Turnstile のトークン検証（env.TURNSTILE_SECRET_KEY）
-// 2. メール送信（送信先は rakuuru201@gmail.com）
-// - 例: Resend / MailChannels 等の送信サービスを env 経由で呼ぶ
-// 送信処理は sendNotification() の中身を差し替えるだけで接続できる形にしてある。
+// 流れ：入力チェック → Turnstile（迷惑送信対策）の検証 → Google Apps Script へ転送
+//       （Apps Script 側で rakuuru201@gmail.com へメール送信＋スプレッドシートに記録）
+//
+// Cloudflare Pages の「設定 → 変数とシークレット」に次の3つを登録すると動き出す。
+//   GAS_WEBHOOK_URL      … Apps Script を「ウェブアプリ」として公開したときの URL
+//   GAS_SHARED_SECRET    … Apps Script 側と同じ合言葉（長いランダム文字列）
+//   TURNSTILE_SECRET_KEY … Turnstile のシークレットキー
+// 3つのどれかが無い間は、これまでどおり 503 を返し、画面には電話への案内が出る。
+// 手順の詳細は FORM-SETUP.md を参照。
 // ============================================================
 
-const NOTIFY_TO = "rakuuru201@gmail.com";
+const AREAS = ["札幌市", "北広島市", "恵庭市", "江別市", "石狩市", "その他"];
+const TYPES = ["マンション", "戸建て", "土地", "その他"];
+const TIMES = ["", "午前中", "午後", "夕方", "いつでもよい"];
 
-async function sendNotification(env, data) {
-// TODO: ここに実送信を実装する（未接続の間は false を返す）
-// 例（Resend想定）:
-// const res = await fetch("https://api.resend.com/emails", {
-// method: "POST",
-// headers: {
-// "Authorization": `Bearer ${env.RESEND_API_KEY}`,
-// "Content-Type": "application/json"
-//},
-// body: JSON.stringify({
-// from: env.MAIL_FROM,
-// to: [NOTIFY_TO],
-// subject: "無料相談フォームからの送信",
-// text: formatBody(data)
-//})
-//});
-// return res.ok;
-return false;
+function json(body, status) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+  });
 }
 
-function formatBody(d) {
-return [
-"お名前: " + (d.name || ""),
-"電話番号: " + (d.phone || ""),
-"物件のエリア: " + (d.area || ""),
-"物件の種別: " + (d.type || ""),
-"連絡希望の時間帯: " + (d.contact_time || "指定なし"),
-"相談内容: " + (d.message || "なし")
-].join("\n");
+function str(v, max) {
+  return String(v == null ? "" : v).replace(/\r\n?/g, "\n").trim().slice(0, max);
+}
+
+// 入力を整え、不正なら理由の一覧を返す
+function normalize(raw) {
+  const d = {
+    name: str(raw.name, 100),
+    phone: str(raw.phone, 30),
+    area: str(raw.area, 20),
+    type: str(raw.type, 20),
+    contact_time: str(raw.contact_time, 20),
+    message: str(raw.message, 2000)
+  };
+  const errors = [];
+  if (!d.name) errors.push("name");
+  if (!/^[0-9０-９+\-－ー() （）]{8,30}$/.test(d.phone)) errors.push("phone");
+  if (!AREAS.includes(d.area)) errors.push("area");
+  if (!TYPES.includes(d.type)) errors.push("type");
+  if (!TIMES.includes(d.contact_time)) errors.push("contact_time");
+  return { d, errors };
+}
+
+async function verifyTurnstile(token, secret, ip) {
+  if (!token) return false;
+  const body = new FormData();
+  body.append("secret", secret);
+  body.append("response", token);
+  if (ip) body.append("remoteip", ip);
+  try {
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+    const out = await res.json();
+    return out.success === true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function forwardToGas(env, d) {
+  const submittedAt = new Date().toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 15000);
+  try {
+    // Apps Script のウェブアプリは応答前に別URLへ転送（リダイレクト）するため、follow で受け取る
+    const res = await fetch(env.GAS_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ secret: env.GAS_SHARED_SECRET, submitted_at: submittedAt, ...d }),
+      redirect: "follow",
+      signal: ctrl.signal
+    });
+    if (!res.ok) return false;
+    const out = await res.json().catch(() => null);
+    return !!(out && out.ok === true);
+  } catch (e) {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function onRequestPost(context) {
-const { request, env} = context;
-let data;
-try {
-data = await request.json();
-} catch (e) {
-return new Response(JSON.stringify({ ok: false, error: "invalid_json"}), {
-status: 400, headers: { "Content-Type": "application/json"}
-});
-}
+  const { request, env } = context;
 
-// 必須4項目のサーバー側チェック
-const required = ["name", "phone", "area", "type"];
-const missing = required.filter((k) =>!data[k] || String(data[k]).trim() === "");
-if (missing.length) {
-return new Response(JSON.stringify({ ok: false, error: "missing_fields", fields: missing}), {
-status: 422, headers: { "Content-Type": "application/json"}
-});
-}
+  let raw;
+  try {
+    raw = await request.json();
+  } catch (e) {
+    return json({ ok: false, error: "invalid_json" }, 400);
+  }
+  if (!raw || typeof raw !== "object") return json({ ok: false, error: "invalid_json" }, 400);
 
-const sent = await sendNotification(env, data);
-if (!sent) {
-// 未接続時はこちら。接続後は送信成功で 200 を返す。
-return new Response(JSON.stringify({ ok: false, error: "mail_not_connected"}), {
-status: 503, headers: { "Content-Type": "application/json"}
-});
-}
-return new Response(JSON.stringify({ ok: true}), {
-status: 200, headers: { "Content-Type": "application/json"}
-});
+  const { d, errors } = normalize(raw);
+  if (errors.length) return json({ ok: false, error: "invalid_fields", fields: errors }, 422);
+
+  // 未接続（設定が揃っていない）間は、これまでどおり電話へ案内する
+  if (!env.GAS_WEBHOOK_URL || !env.GAS_SHARED_SECRET || !env.TURNSTILE_SECRET_KEY) {
+    return json({ ok: false, error: "mail_not_connected" }, 503);
+  }
+
+  const human = await verifyTurnstile(
+    str(raw["cf-turnstile-response"], 2048),
+    env.TURNSTILE_SECRET_KEY,
+    request.headers.get("CF-Connecting-IP")
+  );
+  if (!human) return json({ ok: false, error: "turnstile_failed" }, 403);
+
+  const sent = await forwardToGas(env, d);
+  if (!sent) return json({ ok: false, error: "send_failed" }, 502);
+
+  return json({ ok: true }, 200);
 }

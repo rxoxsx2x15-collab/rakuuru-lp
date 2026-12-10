@@ -203,6 +203,24 @@
     });
   }
 
+  // --- Turnstile（迷惑送信対策）：サイトキーが設定されている場合だけ読み込む ---
+  var tsBox = document.getElementById("turnstile-box");
+  var tsWidget = null;
+  if (tsBox && cfg.TURNSTILE_SITE_KEY) {
+    window.onTurnstileLoad = function () {
+      tsWidget = window.turnstile.render(tsBox, {
+        sitekey: cfg.TURNSTILE_SITE_KEY,
+        appearance: "interaction-only", // 確認が必要な人にだけ枠を表示する
+        language: "ja"
+      });
+    };
+    var ts = document.createElement("script");
+    ts.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad";
+    ts.async = true;
+    ts.defer = true;
+    document.head.appendChild(ts);
+  }
+
   // --- フォーム送信 ---
   var form = document.getElementById("consult-form");
   if (form) {
@@ -234,6 +252,7 @@
           // 実接続まではエラー表示にする。接続後はこの分岐に入らない。
           btn.disabled = false;
           btn.textContent = "送信する";
+          if (tsWidget !== null && window.turnstile) window.turnstile.reset(tsWidget);
           var err = document.getElementById("form-error");
           if (err) err.hidden = false;
         });

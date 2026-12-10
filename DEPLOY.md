@@ -12,7 +12,7 @@ Cloudflare ダッシュボード → Workers & Pages → 作成 → Pages → �
 | ビルドコマンド | `exit 0`（公式の静的HTML手順の推奨値。Functions を確実に有効にするため） |
 | ビルド出力ディレクトリ | `public` |
 | ルートディレクトリ | 空欄（リポジトリ直下。`functions/` を読み込むため） |
-| 環境変数 | 今は不要（フォーム接続時に追加） |
+| 環境変数 | 今は不要（フォーム接続時に3つ追加。FORM-SETUP.md 参照） |
 
 - `main` 以外のブランチは「プレビュー」としてデプロイされ、`<ブランチ名>.<プロジェクト名>.pages.dev` で確認できる
 - `public/` が `main` に入るまでは本番デプロイは失敗する（出力ディレクトリが無いため）。内部ファイルが誤って公開されることはない
@@ -30,7 +30,7 @@ Cloudflare ダッシュボード → Workers & Pages → 作成 → Pages → �
 ## 3. 本番切り替え前にやること
 
 - `public/assets/config.js` の GA4測定ID を既存プロパティの実IDへ差し替え
-- フォーム実送信の接続（メール送信サービス＋Turnstile。`functions/api/contact.js` の `sendNotification()`）
+- フォーム実送信の接続（Google Apps Script＋Turnstile。手順は FORM-SETUP.md）
 - `public/_headers` の noindex 2行を削除
 - Cloudflare Pages のカスタムドメインに `lp.rakuuru.site` を追加 → DNS設定
 - 旧LPとの A/B テスト（50/50・2〜4週間）の設定

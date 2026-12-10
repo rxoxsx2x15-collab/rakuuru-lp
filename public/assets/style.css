@@ -276,6 +276,8 @@ form.consult { background: #fff; border: 1px solid var(--border); border-radius:
 .submit-btn:active { transform: translateY(1px); box-shadow: 0 1px 2px rgba(30, 40, 30, .06); }
 .submit-btn:disabled { opacity: .65; }
 .form-error { color: #c62828; font-weight: 700; text-align: center; }
+.turnstile-box { display: flex; justify-content: center; margin: 4px 0 12px; }
+.turnstile-box:empty { display: none; }
 
 /* フッター（会社情報） */
 .site-footer { background: #2c352c; color: #e8eee8; padding: 44px 0 32px; font-size: .92rem; }
