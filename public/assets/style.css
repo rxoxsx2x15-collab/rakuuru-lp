@@ -279,18 +279,49 @@ form.consult { background: #fff; border: 1px solid var(--border); border-radius:
 .turnstile-box { display: flex; justify-content: center; margin: 4px 0 12px; }
 .turnstile-box:empty { display: none; }
 
-/* フッター（会社情報） */
-.site-footer { background: #2c352c; color: #e8eee8; padding: 44px 0 32px; font-size: .92rem; }
-.site-footer h2 { font-size: 1.05rem; margin-bottom: 16px; color: #fff; }
+/* フッター：色の面（緑）＝行動／白＝情報／最下部にワードマーク。色は既存の変数のみ使用 */
+.site-footer { font-size: 15px; line-height: 1.6; }
+
+/* 1. CTAブロック（白文字 on #2f7d32 ＝ 5.3:1） */
+.footer-cta { background: var(--green); color: #fff; padding: 76px 0 56px; }
+.footer-cta-title { font-size: 28px; line-height: 1.45; font-weight: 900; text-align: center; color: #fff; }
+.footer-cta-lead { margin-top: 28px; text-align: center; font-weight: 700; font-size: 17px; }
+.footer-checklist { list-style: none; margin: 14px auto 0; padding: 0; max-width: 560px; display: grid; gap: 10px; }
+.footer-checklist li {
+  display: flex; align-items: flex-start; gap: 12px;
+  font-size: 17px; line-height: 1.6; font-weight: 500;
+  padding: 12px 16px; border-radius: 12px; background: var(--green-dark); /* 白文字 7.6:1 */
+}
+.footer-check-icon { flex: none; width: 24px; height: 24px; margin-top: 1px; }
+.footer-check-icon circle { fill: #fff; }
+.footer-check-icon path { fill: none; stroke: var(--green); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.footer-cta-btns { display: grid; gap: 12px; margin: 32px auto 0; max-width: 720px; }
+.footer-cta-btns .btn { box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), var(--shadow); } /* 緑の面の上でボタンの輪郭を見せる白い縁 */
+.footer-btn-tel { padding: 14px; }
+.footer-tel-label { font-size: 1rem; }
+.footer-tel-num { font-size: 1.9rem; font-weight: 900; line-height: 1.25; letter-spacing: .02em; }
+
+/* 2. 会社情報ブロック（白） */
+.footer-info { background: #fff; color: var(--ink); padding: 56px 0 48px; }
+.footer-info h2 { font-size: 1.15rem; margin-bottom: 16px; color: var(--green-dark); }
 .company-table { width: 100%; border-collapse: collapse; }
 .company-table th, .company-table td {
-  border-bottom: 1px solid rgba(255,255,255,.16); padding: 10px 8px; text-align: left; vertical-align: top;
+  border-bottom: 1px solid var(--border); padding: 12px 10px; text-align: left; vertical-align: top;
 }
-.company-table th { width: 7.5em; font-weight: 700; color: #cfe3cf; white-space: nowrap; }
-.site-footer a { color: #bfe3bf; }
+.company-table tr:first-child th, .company-table tr:first-child td { border-top: 1px solid var(--border); }
+.company-table th { width: 7.5em; font-weight: 700; color: var(--green-dark); white-space: nowrap; }
+.company-table tr.is-license th, .company-table tr.is-license td { background: var(--green-soft); font-weight: 700; } /* 免許番号は独立した項目として目立たせる */
+.footer-info a { color: var(--green-dark); }
 .company-table td a { overflow-wrap: anywhere; } /* URL・メールアドレスがセル幅を超える場合だけ折って、はみ出しを防ぐ */
-.footer-links { margin-top: 20px; font-size: .88rem; }
-.copyright { margin-top: 16px; font-size: .8rem; color: #9db29d; }
+.footer-links { margin-top: 24px; font-size: .9rem; }
+.copyright { margin-top: 12px; font-size: .8rem; color: var(--gray); }
+
+/* 3. ワードマーク（白抜き文字 on 緑。かな4文字＝4em なので、幅＝PC 640px／SP 画面幅の約53%） */
+.footer-mark { background: var(--green); padding: 56px 0 80px; text-align: center; overflow: hidden; }
+.footer-wordmark {
+  display: inline-block; color: #fff; font-weight: 900; line-height: 1; letter-spacing: 0;
+  font-size: min(13.25vw, 160px);
+}
 
 /* 下部固定CTAバー（並びは他CTAと同じ：電話／LINE／フォーム） */
 .fixed-bar {
@@ -324,13 +355,13 @@ form.consult { background: #fff; border: 1px solid var(--border); border-radius:
 
 /* リンクの下線が伸びる（PCホバー時のみ・カタログI-1） */
 @media (hover: hover) {
-  .site-footer a, .privacy-note a, .footer-links a {
+  .footer-info a, .privacy-note a, .footer-links a {
     text-decoration: none;
     background-image: linear-gradient(currentColor, currentColor);
     background-size: 0% 1px; background-repeat: no-repeat; background-position: 0 100%;
     transition: background-size .3s ease;
   }
-  .site-footer a:hover, .privacy-note a:hover, .footer-links a:hover { background-size: 100% 1px; }
+  .footer-info a:hover, .privacy-note a:hover, .footer-links a:hover { background-size: 100% 1px; }
   /* カードがホバーで少し浮く（カタログD-8・PCのみ） */
   .reason-card, .voice-card, .worries li { transition: transform .35s var(--ease-smooth), box-shadow .35s var(--ease-smooth); }
   .reason-card:hover, .voice-card:hover, .worries li:hover {
@@ -351,6 +382,7 @@ form.consult { background: #fff; border: 1px solid var(--border); border-radius:
   .fv { padding: 56px 0 64px; }
   .fv h1 { font-size: 2.6rem; }
   .cta-set { grid-template-columns: 1fr 1fr 1fr; }
+  .footer-cta-btns { grid-template-columns: 1fr 1fr; }
   .reasons { grid-template-columns: 1fr 1fr; }
   .worries { grid-template-columns: 1fr 1fr; }
   h2.sec-title { font-size: 1.9rem; }
